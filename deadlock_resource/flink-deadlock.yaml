@@ -1,0 +1,41 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: flink-concurrent-test
+  namespace: flink
+spec:
+  image: flink:1.17-scala_2.12
+  flinkVersion: v1_17
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+  serviceAccount: flink
+  jobManager:
+    resource:
+      memory: "1024m"
+      cpu: 1
+  taskManager:
+    replicas: 25 # 1 JobManager + 25 TaskManagers = 26 Cores
+    resource:
+      memory: "1024m"
+      cpu: 1
+  podTemplate:
+    apiVersion: v1
+    kind: Pod
+    metadata: # <-- Vị trí chuẩn của annotations
+      annotations:
+        yunikorn.apache.org/task-group-name: "flink-gang"
+        yunikorn.apache.org/task-groups: |-
+          [{
+              "name": "flink-gang",
+              "minMember": 26,
+              "minResource": {
+                "cpu": "1",
+                "memory": "1Gi"
+              }
+          }]
+    spec:
+      schedulerName: default-scheduler
+  job:
+    jarURI: local:///opt/flink/examples/streaming/TopSpeedWindowing.jar
+    parallelism: 25
+    upgradeMode: stateless

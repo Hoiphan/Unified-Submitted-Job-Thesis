@@ -1,0 +1,44 @@
+apiVersion: "sparkoperator.k8s.io/v1beta2"
+kind: SparkApplication
+metadata:
+  name: spark-concurrent-test
+  namespace: default
+spec:
+  type: Scala
+  mode: cluster
+  image: "apache/spark:3.5.0" # Có thể thay bằng image bạn đang dùng
+  imagePullPolicy: IfNotPresent
+  mainClass: org.apache.spark.examples.SparkPi
+  mainApplicationFile: "local:///opt/spark/examples/jars/spark-examples_2.12-3.5.0.jar"
+  arguments: 
+    - "100000"
+  sparkVersion: "3.5.0"
+  restartPolicy:
+    type: Never
+  driver:
+    cores: 1
+    coreLimit: "1000m"
+    memory: "1024m"
+    serviceAccount: spark
+    # Chuyển đổi qua lại giữa 'default-scheduler' và 'yunikorn' để test
+    schedulerName: yunikorn
+    labels:
+      version: 3.1.1
+    annotations:
+      # Cấu hình Gang Scheduling cho YuniKorn
+      yunikorn.apache.org/task-group-name: "spark-gang"
+      yunikorn.apache.org/task-groups: |-
+        [{
+            "name": "spark-gang",
+            "minMember": 26, 
+            "minResource": {
+              "cpu": "1",
+              "memory": "1Gi"
+            }
+        }]
+  executor:
+    cores: 1
+    instances: 25 # 1 Driver + 25 Executors = 26 Cores
+    memory: "1024m"
+    labels:
+      version: 3.1.1

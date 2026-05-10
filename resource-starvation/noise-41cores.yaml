@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cluster-noise
+  namespace: default
+spec:
+  replicas: 44
+  selector:
+    matchLabels:
+      app: noise
+  template:
+    metadata:
+      labels:
+        app: noise
+    spec:
+      automountServiceAccountToken: false # <--- THÊM DÒNG NÀY (Vũ khí bí mật)
+      containers:
+      - name: ubuntu
+        image: ubuntu:latest
+        command: ["sleep", "infinity"]
+        resources:
+          requests:
+            cpu: "1"
+            memory: "256Mi"

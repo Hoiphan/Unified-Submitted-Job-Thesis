@@ -1,0 +1,1 @@
+kubectl delete flinkdeployment flink-latency -n flink

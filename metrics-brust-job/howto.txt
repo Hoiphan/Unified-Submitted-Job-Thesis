@@ -1,0 +1,2 @@
+Một phần là định lượng
+-> đo số liệu: waiting time, throughput, latency, turn-around time

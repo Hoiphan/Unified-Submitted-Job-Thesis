@@ -1,0 +1,36 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: flink-latency
+  namespace: flink
+spec:
+  image: flink:1.17
+  flinkVersion: v1_17
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+  serviceAccount: flink
+  jobManager:
+    resource:
+      memory: "1024m"
+      cpu: 1
+    podTemplate:
+      metadata:
+        labels:
+          app: flink-latency
+      spec:
+        schedulerName: default-scheduler
+  taskManager:
+    resource:
+      memory: "1024m"
+      cpu: 1
+    replicas: 10
+    podTemplate:
+      metadata:
+        labels:
+          app: flink-latency
+      spec:
+        schedulerName: default-scheduler 
+  job:
+    jarURI: local:///opt/flink/examples/streaming/StateMachineExample.jar
+    parallelism: 10
+    upgradeMode: stateless

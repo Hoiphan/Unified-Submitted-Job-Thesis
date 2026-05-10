@@ -1,0 +1,61 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: flink-latency
+  namespace: flink
+  annotations:
+    yunikorn.apache.org/app-id: "flink-latency-test"
+    yunikorn.apache.org/queue: "root.default"
+    # Gang Scheduling: Bắt buộc gom đủ 1 JM và 10 TM mới cấp phép chạy
+    yunikorn.apache.org/task-groups: |-
+      [{
+          "name": "flink-jm",
+          "minMember": 1,
+          "minResource": {
+            "cpu": "1",
+            "memory": "1024M"
+          }
+      },
+      {
+          "name": "flink-tm",
+          "minMember": 10,
+          "minResource": {
+            "cpu": "1",
+            "memory": "1024M"
+          }
+      }]
+spec:
+  image: flink:1.17
+  flinkVersion: v1_17
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+  serviceAccount: flink
+  jobManager:
+    resource:
+      memory: "1024m"
+      cpu: 1
+    podTemplate:
+      metadata:
+        labels:
+          app: flink-latency
+        annotations:
+          yunikorn.apache.org/task-group-name: "flink-jm"
+      spec:
+        schedulerName: yunikorn # Chỉ định YuniKorn làm Scheduler
+  taskManager:
+    resource:
+      memory: "1024m"
+      cpu: 1
+    replicas: 10
+    podTemplate:
+      metadata:
+        labels:
+          app: flink-latency
+        annotations:
+          yunikorn.apache.org/task-group-name: "flink-tm"
+      spec:
+        schedulerName: yunikorn # Chỉ định YuniKorn làm Scheduler
+  job:
+    jarURI: local:///opt/flink/examples/streaming/StateMachineExample.jar
+    parallelism: 10
+    upgradeMode: stateless
