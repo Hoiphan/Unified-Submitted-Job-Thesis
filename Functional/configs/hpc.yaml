@@ -1,0 +1,19 @@
+registry: hpcc:32000
+namespace: default
+
+image_name: npb-ep-test
+
+total_cores: 24
+replicas: 3
+cpu_per_worker: 8
+ram_per_worker: 15Gi
+
+npb_class: D
+npb_kernel: EP
+
+scheduler_name: yunikorn
+
+reuse_image_if_exists: true
+clean_pods_after_finish: true
+
+

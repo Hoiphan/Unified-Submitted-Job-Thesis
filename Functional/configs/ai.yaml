@@ -1,0 +1,22 @@
+registry: hpcc:32000
+namespace: default
+
+image_name: auto-train-resnet50
+
+chief_replicas: 1
+worker_replicas: 2
+
+cpu: "5"
+ram: 8Gi
+gpu: 1
+
+epochs: 1
+batch_size: 32
+samples: 320
+image_size: 96
+num_classes: 1000
+
+scheduler_name: yunikorn
+
+reuse_image_if_exists: true
+
